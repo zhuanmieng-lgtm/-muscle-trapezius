@@ -1,0 +1,10 @@
+{
+  "name": "哪裡痛？互動肌肉疼痛地圖",
+  "short_name": "哪裡痛",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#0f6e6e",
+  "lang": "zh-Hant",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
