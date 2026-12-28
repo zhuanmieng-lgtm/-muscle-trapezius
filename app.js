@@ -185,8 +185,10 @@
       <ul>${p.causes.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
       <h3>簡單舒緩動作</h3>
       ${p.stretches.map((s) => `<div class="stretch"><strong>${esc(s.name)}</strong>${esc(s.steps)}<div class="dose">建議：${esc(s.dose)}</div></div>`).join("")}
+      ${acuForPain(p.id).length ? `<h3>可搭配的穴道按摩</h3><div class="chips">${acuForPain(p.id).map((a) => `<button class="chip" data-acu="${a.id}">${esc(a.name)}</button>`).join("")}</div>` : ""}
       <div class="redflag"><strong>出現以下情況請盡快就醫</strong><ul>${p.redFlags.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
-    $$(".chip", d).forEach((c) => c.addEventListener("click", () => openMuscleModal(c.dataset.muscle)));
+    $$(".chip[data-muscle]", d).forEach((c) => c.addEventListener("click", () => openMuscleModal(c.dataset.muscle)));
+    $$(".chip[data-acu]", d).forEach((c) => c.addEventListener("click", () => { setPage("acu"); selectAcu(c.dataset.acu); }));
   }
 
   function selectPoint(id, open = true) {
@@ -292,6 +294,129 @@
     $("#roleGrid").innerHTML = window.ROLES.map((r) => `<div class="card"><h4>${esc(r.name)}</h4><p style="margin:0">${esc(r.text)}</p></div>`).join("");
   }
 
+  // ---------- 穴道按摩 ----------
+  const A = window.ACUPOINTS || [], MER = window.MERIDIANS || {};
+  const acu = { view: "front", meridian: "", selected: null };
+  const acuForView = (v) => A.filter((p) => (v === "side" ? p.view === "side" || p.view === "sole" : p.view === v));
+  const acuForPain = (pid) => A.filter((a) => a.pains.includes(pid));
+
+  function renderMeridianChips() {
+    const used = new Set(A.map((a) => a.meridian));
+    const keys = Object.keys(MER).filter((k) => used.has(k));
+    $("#meridianChips").innerHTML = `<button class="mchip${acu.meridian ? "" : " active"}" data-mer="">全部</button>` +
+      keys.map((k) => `<button class="mchip${acu.meridian === k ? " active" : ""}" data-mer="${k}"><i style="background:${MER[k].color}"></i>${esc(MER[k].short)}</button>`).join("");
+    $$("#meridianChips .mchip").forEach((b) => b.addEventListener("click", () => setMeridian(b.dataset.mer)));
+    const info = $("#meridianInfo");
+    if (acu.meridian) {
+      const m = MER[acu.meridian];
+      const pts = A.filter((a) => a.meridian === acu.meridian);
+      const where = [...new Set(pts.map((p) => ({ front: "正面", back: "背面", side: "側面", sole: "腳底" })[p.view]))].join("、");
+      info.style.setProperty("--mc", m.color);
+      info.innerHTML = `<strong>${esc(m.name)}</strong>（${acu.meridian}）<br>循行：${esc(m.path)}<br><span class="muted">${esc(m.note)}本站收錄 ${pts.length} 個穴位，位於：${where}。</span>`;
+      info.hidden = false;
+    } else info.hidden = true;
+  }
+
+  function setMeridian(k) {
+    acu.meridian = k;
+    // 若目前視圖沒有該經絡穴位，自動切到有的視圖
+    if (k && !acuForView(acu.view).some((p) => p.meridian === k)) {
+      const p = A.find((a) => a.meridian === k);
+      if (p) setAcuView(p.view === "sole" ? "side" : p.view, false);
+    }
+    if (acu.selected && k && A.find((a) => a.id === acu.selected).meridian !== k) {
+      acu.selected = null;
+      $("#acuDetailBody").innerHTML = `<div class="empty"><h2>請選擇穴位</h2><p>點選人形圖上的${esc(MER[k].short)}穴位，或從下方清單選擇。</p></div>`;
+      closeSheets();
+    }
+    renderMeridianChips();
+    renderAcuFigure();
+  }
+
+  function renderAcuFigure() {
+    const v = acu.view;
+    const shapes = v === "side" ? sideShapes() : humanShapes();
+    let html = `<g>${silhouette(shapes)}</g>${DETAILS[v]}`;
+    const pts = acuForView(v);
+    // 左右對稱：非正中線的穴位在正面、背面同時畫出兩側
+    const bilateral = v !== "side";
+    const items = [];
+    pts.forEach((p) => {
+      items.push({ p, x: p.x, label: true });
+      if (bilateral && p.x !== 100) items.push({ p, x: 200 - p.x, label: false });
+    });
+    // 經絡示意連線（左右各一條）
+    if (acu.meridian) {
+      const g = pts.filter((p) => p.meridian === acu.meridian && p.view !== "sole").sort((a, b) => a.y - b.y);
+      const sides = bilateral ? [(x) => Math.min(x, 200 - x), (x) => Math.max(x, 200 - x)] : [(x) => x];
+      if (g.length > 1) sides.forEach((f) => {
+        html += `<polyline class="mline" stroke="${MER[acu.meridian].color}" points="${g.map((p) => f(p.x) + "," + p.y).join(" ")}"/>`;
+      });
+    }
+    items.forEach(({ p, x, label }) => {
+      const c = MER[p.meridian].color;
+      const dim = acu.meridian && p.meridian !== acu.meridian;
+      const right = x >= 100;
+      const lx = right ? x + 8 : x - 8;
+      html += `<g class="apt${acu.selected === p.id ? " selected" : ""}${dim ? " dim" : ""}" data-id="${p.id}" tabindex="${label ? 0 : -1}" role="button" aria-label="${esc(p.name)}">
+        <circle class="hit" cx="${x}" cy="${p.y}" r="10"/>
+        <circle class="ring" cx="${x}" cy="${p.y}" r="8.5" stroke="${c}"/>
+        <circle class="adot" cx="${x}" cy="${p.y}" r="5" fill="${c}"/>
+        ${label ? `<text class="apt-label" x="${lx}" y="${p.y + 2.3 + (p.ly || 0)}" text-anchor="${right ? "start" : "end"}" fill="${c}">${esc(p.name)}</text>` : ""}
+      </g>`;
+    });
+    const svg = $("#acuFigure");
+    svg.innerHTML = html;
+    $$(".apt", svg).forEach((g) => {
+      g.addEventListener("click", () => selectAcu(g.dataset.id));
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectAcu(g.dataset.id); } });
+    });
+    $("#acuList").innerHTML = pts.filter((p) => !acu.meridian || p.meridian === acu.meridian).map((p) =>
+      `<li><button data-id="${p.id}" class="${acu.selected === p.id ? "active" : ""}"><span class="num" style="background:${MER[p.meridian].color}">穴</span>${esc(p.name)}<span class="muted" style="margin-left:6px;font-size:.8rem">${esc(MER[p.meridian].short)}</span></button></li>`).join("")
+      || "<li class='muted'>此面沒有這條經絡的穴位</li>";
+    $$("#acuList button").forEach((b) => b.addEventListener("click", () => selectAcu(b.dataset.id)));
+  }
+
+  function renderAcuDetail(p) {
+    const m = MER[p.meridian];
+    const pains = p.pains.map((id) => P.find((x) => x.id === id)).filter(Boolean);
+    const body = $("#acuDetailBody");
+    body.innerHTML = `
+      <h2>${esc(p.name)}<span class="acu-code" style="background:${m.color}">${esc(p.code)}</span></h2>
+      <p class="area">${esc(m.name)}${["front", "back", "side"].includes(p.view) && p.x !== 100 ? "｜左右對稱各一" : ""}</p>
+      <h3>取穴位置</h3>
+      <p style="margin:0">${esc(p.location)}</p>
+      <h3>傳統保健用途</h3>
+      <ul>${p.uses.map((u) => `<li>${esc(u)}</li>`).join("")}</ul>
+      <h3>按摩方法</h3>
+      <div class="stretch">${esc(p.method)}</div>
+      ${pains.length ? `<h3>相關痛點</h3><div class="chips">${pains.map((x) => `<button class="chip" data-point="${x.id}">${esc(x.title)}</button>`).join("")}</div>` : ""}
+      <div class="caution"><strong>注意</strong><br>${esc(p.caution || "力道以舒服的痠脹感為準；若按壓後疼痛加劇或出現麻木，請停止並就醫。")}</div>`;
+    bindPointChips(body);
+  }
+
+  function selectAcu(id, open = true) {
+    const p = A.find((a) => a.id === id);
+    if (!p) return;
+    const v = p.view === "sole" ? "side" : p.view;
+    if (acu.view !== v) setAcuView(v, false);
+    if (acu.meridian && acu.meridian !== p.meridian) { acu.meridian = ""; renderMeridianChips(); }
+    acu.selected = id;
+    renderAcuFigure();
+    renderAcuDetail(p);
+    history.replaceState(null, "", "#acu=" + id);
+    if (open) openSheet($("#acuDetail"));
+  }
+
+  function setAcuView(v, rerender = true) {
+    acu.view = v;
+    acu.selected = null;
+    $$(".atab").forEach((b) => b.classList.toggle("active", b.dataset.aview === v));
+    $("#acuDetailBody").innerHTML = `<div class="empty"><h2>請選擇穴位</h2><p>點選人形圖上的穴位，或從下方清單選擇；也可以先選一條經絡。</p></div>`;
+    if (rerender) renderAcuFigure();
+  }
+  $$(".atab").forEach((b) => b.addEventListener("click", () => setAcuView(b.dataset.aview)));
+
   // ---------- 初始化 ----------
   state.page = "map";
   state.side = "";
@@ -314,9 +439,13 @@
   renderFigure();
   renderMuscles();
   renderBasics();
+  renderMeridianChips();
+  renderAcuFigure();
   applyLayout();
   const hp = location.hash.match(/point=([\w-]+)/);
   const hm = location.hash.match(/muscle=([\w-]+)/);
-  if (hp) selectPoint(hp[1]);
+  const ha = location.hash.match(/acu=([\w-]+)/);
+  if (ha) { setPage("acu"); selectAcu(ha[1]); }
+  else if (hp) selectPoint(hp[1]);
   else if (hm) { setPage("muscles"); selectMuscle(hm[1]); }
 })();

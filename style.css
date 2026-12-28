@@ -183,3 +183,33 @@ body.framed { max-width: 430px; margin: 0 auto; box-shadow: 0 0 0 1px var(--line
 body.framed .bottom-nav, body.framed .detail.sheet, body.framed .modal-card { left: calc(50% - 215px); right: calc(50% - 215px); }
 body.framed .modal-card { max-width: 430px; }
 html:has(body.framed) { background: #e9e5dc; }
+
+/* ---------- 穴道按摩 ---------- */
+.atab { border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: .95rem; }
+.atab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.acu-note { background: #eef4f8; color: #2c4a5e; border-radius: 10px; padding: 10px 14px; font-size: .88rem; margin-bottom: 14px; }
+.meridian-bar { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+.mb-label { color: var(--muted); font-size: .88rem; flex: none; padding-top: 5px; }
+.meridian-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mchip { border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: .86rem; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mchip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.mchip.active { border-color: var(--text); background: #2b363b; color: #fff; }
+.meridian-info { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--mc, var(--accent)); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: .92rem; }
+.meridian-info strong { font-size: 1rem; }
+.apt { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .2s; }
+.apt .hit { fill: transparent; }
+.apt .adot { stroke: #fff; stroke-width: 1.4; }
+.apt .ring { fill: none; stroke-width: 1.6; opacity: 0; }
+.apt.selected .ring { opacity: 1; }
+.apt.dim { opacity: .18; }
+.apt:focus { outline: none; }
+.apt-label { font-size: 6.5px; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 2px; pointer-events: none; }
+.mline { fill: none; stroke-width: 1.6; stroke-dasharray: 4 3; opacity: .8; }
+.acu-code { display: inline-block; font-size: .8rem; color: #fff; border-radius: 6px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+.caution { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 14px; margin-top: 16px; }
+.layout-mobile .meridian-bar { position: sticky; top: 56px; z-index: 19; background: var(--bg); padding: 4px 0 8px; }
+.layout-mobile .meridian-chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none; }
+.layout-mobile .meridian-chips::-webkit-scrollbar { display: none; }
+.layout-mobile .mchip { padding: 7px 12px; }
+.layout-mobile .atab { flex: 1; padding: 10px 6px; font-size: .92rem; }
+.layout-mobile .bottom-nav button span { font-size: .72rem; }

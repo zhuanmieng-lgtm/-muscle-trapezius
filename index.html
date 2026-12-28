@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta id="viewportMeta" name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>哪裡痛？互動肌肉疼痛地圖</title>
-<meta name="description" content="點選身體痛點，查看相關肌肉解剖、初步症狀判斷與簡單舒緩動作。支援電腦與手機瀏覽。">
+<meta name="description" content="點選身體痛點，查看相關肌肉解剖、初步症狀判斷、簡單舒緩動作與經絡穴道按摩。支援電腦與手機瀏覽。">
 <meta name="theme-color" content="#0f6e6e">
 <meta property="og:title" content="哪裡痛？互動肌肉疼痛地圖">
 <meta property="og:description" content="點選身體痛點，查看相關肌肉、初步判斷與舒緩動作。">
@@ -22,6 +22,7 @@
   <nav class="main-tabs" aria-label="主選單">
     <button class="tab active" data-page="map">痛點地圖</button>
     <button class="tab" data-page="muscles">肌肉百科</button>
+    <button class="tab" data-page="acu">穴道按摩</button>
     <button class="tab" data-page="basics">基礎知識</button>
   </nav>
   <div class="layout-switch" role="group" aria-label="版面切換">
@@ -82,6 +83,44 @@
     </div>
   </section>
 
+  <!-- 穴道按摩 -->
+  <section id="page-acu" class="page">
+    <div class="acu-note">穴道按摩是傳統保健方法，可以幫助放鬆，但不能取代治療。孕婦、皮膚有傷口或發炎、剛吃飽或空腹、有出血傾向或正在服用抗凝血藥物的人，請先諮詢中醫師。</div>
+    <div class="view-tabs acu-views">
+      <button class="atab active" data-aview="front">正面</button>
+      <button class="atab" data-aview="back">背面</button>
+      <button class="atab" data-aview="side">側面與腳底</button>
+    </div>
+    <div class="meridian-bar">
+      <span class="mb-label">經絡</span>
+      <div id="meridianChips" class="meridian-chips"></div>
+    </div>
+    <div id="meridianInfo" class="meridian-info" hidden></div>
+    <div class="map-layout">
+      <div class="figure-wrap">
+        <svg id="acuFigure" viewBox="0 0 200 440" role="img" aria-label="人體穴位圖"></svg>
+        <p class="hint">點選穴位查看取穴與按摩方法；虛線為同一經絡穴位的示意連線</p>
+      </div>
+      <aside id="acuDetail" class="detail sheet" aria-live="polite">
+        <div class="sheet-head"><span class="handle"></span><button class="sheet-close" aria-label="關閉">×</button></div>
+        <div id="acuDetailBody">
+          <div class="empty"><h2>請選擇穴位</h2><p>點選人形圖上的穴位，或從下方清單選擇；也可以先選一條經絡。</p></div>
+        </div>
+      </aside>
+    </div>
+    <div class="point-list-wrap">
+      <h3>本面所有穴位</h3>
+      <ul id="acuList" class="point-list"></ul>
+    </div>
+    <h2>按摩基本手法</h2>
+    <div class="card-grid">
+      <div class="card"><h4>按壓</h4><p style="margin:0">拇指或中指指腹垂直按下，有痠、脹感即可，停 3～5 秒再放鬆。</p></div>
+      <div class="card"><h4>按揉</h4><p style="margin:0">指腹貼住穴位小幅度畫圈，順時針、逆時針各 20～30 圈。</p></div>
+      <div class="card"><h4>推、擦</h4><p style="margin:0">沿經絡方向單向推動，或手掌來回摩擦到皮膚溫熱。</p></div>
+      <div class="card"><h4>時間與力道</h4><p style="margin:0">每個穴位 1～3 分鐘，一天 1～2 次；以「舒服的痠脹」為準，不要按到疼痛或瘀青。</p></div>
+    </div>
+  </section>
+
   <!-- 基礎知識 -->
   <section id="page-basics" class="page">
     <h2>三大類槓桿</h2>
@@ -116,17 +155,21 @@
   <button data-page="muscles">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/></svg>
     <span>肌肉百科</span></button>
+  <button data-page="acu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3c-3 3-3 6 0 9s3 6 0 9M15 3c3 3 3 6 0 9s-3 6 0 9"/><circle cx="12" cy="12" r="1.6"/></svg>
+    <span>穴道按摩</span></button>
   <button data-page="basics">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
     <span>基礎知識</span></button>
 </nav>
 
 <footer>
-  <p>肌肉解剖資料整理自 <a href="https://hacker1356.wordpress.com/2020/12/27/%E5%B8%B8%E7%94%A8%E5%81%A5%E8%BA%AB%E8%82%8C%E8%82%89%E8%A7%A3%E5%89%96/" target="_blank" rel="noopener">蠍蠍的部落格〈常用健身肌肉解剖〉</a>（參考《人體解剖學》黃慧貞 編著）。痛點分區參考 ethan77wu「哪裡痛」系列圖。</p>
+  <p>肌肉解剖資料整理自 <a href="https://hacker1356.wordpress.com/2020/12/27/%E5%B8%B8%E7%94%A8%E5%81%A5%E8%BA%AB%E8%82%8C%E8%82%89%E8%A7%A3%E5%89%96/" target="_blank" rel="noopener">蠍蠍的部落格〈常用健身肌肉解剖〉</a>（參考《人體解剖學》黃慧貞 編著）。痛點分區參考 ethan77wu「哪裡痛」系列圖。穴位定位依據 <a href="https://iris.who.int/handle/10665/353407" target="_blank" rel="noopener">WHO 西太平洋區標準穴位定位（2008）</a>。</p>
 </footer>
 
 <script src="muscles.js"></script>
 <script src="data.js"></script>
+<script src="acupoints.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
