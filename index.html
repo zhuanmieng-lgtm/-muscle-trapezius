@@ -86,10 +86,17 @@
   <!-- 穴道按摩 -->
   <section id="page-acu" class="page">
     <div class="acu-note">穴道按摩是傳統保健方法，可以幫助放鬆，但不能取代治療。孕婦、皮膚有傷口或發炎、剛吃飽或空腹、有出血傾向或正在服用抗凝血藥物的人，請先諮詢中醫師。</div>
+    <div class="acu-mode" role="tablist">
+      <button class="amode active" data-amode="diagram">穴位圖解</button>
+      <button class="amode" data-amode="table">穴位對照表</button>
+    </div>
+    <div id="acuDiagram">
     <div class="view-tabs acu-views">
       <button class="atab active" data-aview="front">正面</button>
       <button class="atab" data-aview="back">背面</button>
-      <button class="atab" data-aview="side">側面與腳底</button>
+      <button class="atab" data-aview="side">側面・腳底</button>
+      <button class="atab" data-aview="hand">手部</button>
+      <button class="atab" data-aview="ear">耳朵</button>
     </div>
     <div class="meridian-bar">
       <span class="mb-label">經絡</span>
@@ -111,6 +118,25 @@
     <div class="point-list-wrap">
       <h3>本面所有穴位</h3>
       <ul id="acuList" class="point-list"></ul>
+    </div>
+    </div>
+    <div id="acuTableWrap" hidden>
+      <div class="table-tools">
+        <input id="tblSearch" type="search" placeholder="搜尋穴名、代碼、用途（例如：失眠、頭痛）" aria-label="搜尋穴位">
+        <select id="tblRegion" aria-label="部位篩選"><option value="">全部部位</option><option value="front">正面</option><option value="back">背面</option><option value="side">側面</option><option value="sole">腳底</option><option value="hand">手部</option><option value="ear">耳朵</option></select>
+        <select id="tblMeridian" aria-label="經絡篩選"><option value="">全部經絡</option></select>
+        <a class="tbtn" href="穴位對照表.xlsx" download style="text-decoration:none">下載 Excel</a>
+        <button id="tblCsv" class="tbtn">下載 CSV</button>
+        <button id="tblPrint" class="tbtn">列印</button>
+      </div>
+      <p id="tblCount" class="muted"></p>
+      <div class="table-scroll">
+        <table id="acuTable" class="acu-table">
+          <thead><tr><th>穴名</th><th>代碼</th><th>經絡</th><th>部位</th><th>取穴位置</th><th>傳統用途</th><th>按摩方法</th><th>注意事項</th><th>相關痛點</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="muted print-note">耳穴名稱與定位參考國家標準 GB/T 13734-2008《耳穴名稱與定位》；十四經穴依 WHO 標準穴位定位（2008）。本表為保健參考，不能取代醫療診斷。</p>
     </div>
     <h2>按摩基本手法</h2>
     <div class="card-grid">
@@ -164,7 +190,7 @@
 </nav>
 
 <footer>
-  <p>肌肉解剖資料整理自 <a href="https://hacker1356.wordpress.com/2020/12/27/%E5%B8%B8%E7%94%A8%E5%81%A5%E8%BA%AB%E8%82%8C%E8%82%89%E8%A7%A3%E5%89%96/" target="_blank" rel="noopener">蠍蠍的部落格〈常用健身肌肉解剖〉</a>（參考《人體解剖學》黃慧貞 編著）。痛點分區參考 ethan77wu「哪裡痛」系列圖。穴位定位依據 <a href="https://iris.who.int/handle/10665/353407" target="_blank" rel="noopener">WHO 西太平洋區標準穴位定位（2008）</a>。</p>
+  <p>肌肉解剖資料整理自 <a href="https://hacker1356.wordpress.com/2020/12/27/%E5%B8%B8%E7%94%A8%E5%81%A5%E8%BA%AB%E8%82%8C%E8%82%89%E8%A7%A3%E5%89%96/" target="_blank" rel="noopener">蠍蠍的部落格〈常用健身肌肉解剖〉</a>（參考《人體解剖學》黃慧貞 編著）。痛點分區參考 ethan77wu「哪裡痛」系列圖。穴位定位依據 <a href="https://iris.who.int/handle/10665/353407" target="_blank" rel="noopener">WHO 西太平洋區標準穴位定位（2008）</a>；耳穴名稱與定位參考 <a href="https://std.sacinfo.org.cn/gnoc/queryInfo?id=F34F4B0A192ECD8820E9B3B8C6EEF30B" target="_blank" rel="noopener">國家標準 GB/T 13734-2008《耳穴名稱與定位》</a> 與 <a href="https://iris.who.int/handle/10665/60870" target="_blank" rel="noopener">WHO 耳穴命名標準（1990）</a>。</p>
 </footer>
 
 <script src="muscles.js"></script>

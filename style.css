@@ -213,3 +213,52 @@ html:has(body.framed) { background: #e9e5dc; }
 .layout-mobile .mchip { padding: 7px 12px; }
 .layout-mobile .atab { flex: 1; padding: 10px 6px; font-size: .92rem; }
 .layout-mobile .bottom-nav button span { font-size: .72rem; }
+
+/* 圖解／對照表切換 */
+.acu-mode { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin-bottom: 14px; }
+.amode { border: 0; background: transparent; color: var(--text); padding: 7px 18px; border-radius: 999px; cursor: pointer; font-size: .95rem; }
+.amode.active { background: var(--text); color: var(--bg); }
+.layout-mobile .acu-mode { display: flex; }
+.layout-mobile .amode { flex: 1; }
+.layout-mobile .acu-views { overflow-x: auto; }
+.layout-mobile .atab { flex: 1 0 auto; padding: 9px 10px; font-size: .88rem; }
+
+/* 對照表 */
+.table-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.table-tools input { flex: 1 1 240px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: .95rem; background: var(--card); color: var(--text); }
+.table-tools select, .tbtn { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font-size: .92rem; cursor: pointer; }
+.tbtn:hover { border-color: var(--accent); }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.acu-table { width: 100%; border-collapse: collapse; font-size: .86rem; line-height: 1.55; }
+.acu-table th { position: sticky; top: 0; background: #f3efe9; text-align: left; padding: 10px; white-space: nowrap; font-weight: 600; border-bottom: 1px solid var(--line); }
+.acu-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.acu-table tbody tr:hover { background: rgba(0,0,0,.025); }
+.acu-table td:nth-child(1), .acu-table td:nth-child(2), .acu-table td:nth-child(3), .acu-table td:nth-child(4) { white-space: nowrap; }
+.acu-table td:nth-child(5) { min-width: 200px; }
+.acu-table td:nth-child(7) { min-width: 180px; }
+.t-name a { font-weight: 700; color: var(--text); text-decoration: none; border-bottom: 2px solid; }
+.mdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.print-note { margin-top: 10px; font-size: .8rem; }
+
+/* 手機：對照表改為卡片 */
+.layout-mobile .table-scroll { border: 0; background: transparent; overflow: visible; }
+.layout-mobile .acu-table thead { display: none; }
+.layout-mobile .acu-table, .layout-mobile .acu-table tbody, .layout-mobile .acu-table tr, .layout-mobile .acu-table td { display: block; width: auto; }
+.layout-mobile .acu-table tr { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+.layout-mobile .acu-table td { border: 0; padding: 3px 0; white-space: normal !important; min-width: 0 !important; }
+.layout-mobile .acu-table td::before { content: attr(data-h); display: inline-block; min-width: 5.2em; color: var(--muted); font-size: .8rem; }
+.layout-mobile .acu-table td.t-name { font-size: 1.05rem; padding-bottom: 6px; }
+.layout-mobile .acu-table td.t-name::before { display: none; }
+
+@media print {
+  header, nav, .bottom-nav, footer, .acu-note, .acu-mode, .table-tools, #acuDiagram, #page-acu > h2, #page-acu > .card-grid, .layout-switch, .tabs { display: none !important; }
+  body { background: #fff; }
+  .page { display: none !important; }
+  #page-acu { display: block !important; }
+  .table-scroll { border: 0; overflow: visible; }
+  .acu-table { font-size: 9pt; }
+  .acu-table, .acu-table tbody, .acu-table tr, .acu-table td, .acu-table thead { display: revert !important; }
+  .acu-table thead { display: table-header-group !important; }
+  .acu-table tr { break-inside: avoid; }
+  .acu-table td::before { display: none !important; }
+}
